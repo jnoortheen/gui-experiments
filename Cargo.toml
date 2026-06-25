@@ -1,0 +1,10 @@
+[workspace]
+members = [
+    "eframe_template",
+    "egui",
+    "rust-ui-druid",
+    "rust-ui-egui",
+    "rust-ui-gtk",
+    "rust-ui-iced",
+    "rust-ui-iui"
+]
