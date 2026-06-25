@@ -2,10 +2,9 @@
 resolver = "2"
 members = [
     "eframe_template",
-    "rust-ui-druid",
-    "rust-ui-egui",
+    "rust-ui-druid", "rust-ui-fltk", "rust-ui-gpui",
     "rust-ui-gtk",
     "rust-ui-iced",
-    "rust-ui-iui",
-    "rust-ui-slint"
+    "rust-ui-iui", "rust-ui-objc2",
+    "rust-ui-slint", "rust-ui-wxdragon",
 ]

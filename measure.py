@@ -14,6 +14,9 @@ DEFAULT_CRATES = [
     "rust-ui-iced",
     "rust-ui-iui",
     "rust-ui-slint",
+    "rust-ui-wxdragon",
+    "rust-ui-objc2",
+    "rust-ui-fltk",
 ]
 
 def format_mb(kb_str):
