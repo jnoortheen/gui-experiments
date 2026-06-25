@@ -1,5 +1,5 @@
-use iui::prelude::*;
-use iui::controls::{Label, Button, VerticalBox};
+use libui::prelude::*;
+use libui::controls::{Label, Button, VerticalBox};
 use std::rc::Rc;
 use std::cell::RefCell;
 
@@ -16,15 +16,15 @@ fn main() {
     let mut win = Window::new(&ui, "Hello, IUI!", 200, 100, WindowType::NoMenubar);
 
     // Create a vertical layout to hold the controls
-    let mut vbox = VerticalBox::new(&ui);
-    vbox.set_padded(&ui, true);
+    let mut vbox = VerticalBox::new();
+    vbox.set_padded(true);
 
     // Create a new label.
-    let label = Label::new(&ui, "");
+    let label = Label::new("");
 
     // Create a button and its callback
-    let mut button = Button::new(&ui, "Click me!");
-    button.on_clicked(&ui, {
+    let mut button = Button::new("Click me!");
+    button.on_clicked({
         let state = state.clone();
         move |_| {
             state.borrow_mut().label = "Hello, world".to_owned();
@@ -32,25 +32,24 @@ fn main() {
     });
 
     // Adding controls to the box, and box to window
-    vbox.append(&ui, label.clone(), LayoutStrategy::Stretchy);
-    vbox.append(&ui, button.clone(), LayoutStrategy::Compact);
+    vbox.append(label.clone(), LayoutStrategy::Stretchy);
+    vbox.append(button.clone(), LayoutStrategy::Compact);
 
-    win.set_child(&ui, vbox);
+    win.set_child(vbox);
 
     // Show the window
-    win.show(&ui);
+    win.show();
 
     // Run the application
     let mut event_loop = ui.event_loop();
-    event_loop.on_tick(&ui, {
-        let ui = ui.clone();
+    event_loop.on_tick({
         let mut ui_label = label.clone();
         move || {
             let state = state.borrow();
 
             // Update all the labels
-            ui_label.set_text(&ui, &format!("{}", state.label));
+            ui_label.set_text(&format!("{}", state.label));
         }
     });
-    event_loop.run(&ui);
+    event_loop.run();
 }

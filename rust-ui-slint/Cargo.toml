@@ -1,7 +1,7 @@
 [package]
 name = "rust-ui-slint"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
 
 [dependencies]
 slint = { version = "1.5.0", default-features = false, features = ["backend-winit", "renderer-software", "compat-1-2"] }

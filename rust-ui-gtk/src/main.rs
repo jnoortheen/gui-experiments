@@ -1,26 +1,36 @@
-use gtk::prelude::*;
-use gtk::{Application, ApplicationWindow};
+use relm4::{gtk, ComponentParts, ComponentSender, RelmApp, SimpleComponent};
+use relm4::gtk::prelude::*;
 
-fn main() {
-    // Create a new application
-    let app = Application::builder()
-        .application_id("org.gtk-rs.example")
-        .build();
+struct AppModel {}
 
-    // Connect to "activate" signal of `app`
-    app.connect_activate(build_ui);
+#[relm4::component]
+impl SimpleComponent for AppModel {
+    type Init = ();
+    type Input = ();
+    type Output = ();
 
-    // Run the application
-    app.run();
+    view! {
+        gtk::Window {
+            set_title: Some("My Relm4 App"),
+            set_default_width: 300,
+            set_default_height: 200,
+        }
+    }
+
+    fn init(
+        _init: Self::Init,
+        root: Self::Root,
+        _sender: ComponentSender<Self>,
+    ) -> ComponentParts<Self> {
+        let model = AppModel {};
+        let widgets = view_output!();
+        ComponentParts { model, widgets }
+    }
+
+    fn update(&mut self, _message: Self::Input, _sender: ComponentSender<Self>) {}
 }
 
-fn build_ui(app: &Application) {
-    // Create a window and set the title
-    let window = ApplicationWindow::builder()
-        .application(app)
-        .title("My GTK App")
-        .build();
-
-    // Present window
-    window.present();
+fn main() {
+    let app = RelmApp::new("org.relm4.example");
+    app.run::<AppModel>(());
 }
