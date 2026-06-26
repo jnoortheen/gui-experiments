@@ -17,6 +17,9 @@ DEFAULT_CRATES = [
     "rust-ui-wxdragon",
     "rust-ui-objc2",
     "rust-ui-fltk",
+    "rust-ui-freya",
+    "rust-ui-vizia",
+    "rust-ui-cxx-qt",
 ]
 
 def format_mb(kb_str):
@@ -30,12 +33,15 @@ def format_mb(kb_str):
 def measure_crate(crate):
     print(f"Building {crate}...", file=sys.stderr)
     try:
-        subprocess.run(["cargo", "build", "--release", "-p", crate], check=True, stderr=sys.stderr, stdout=subprocess.DEVNULL)
+        if crate in ["rust-ui-freya", "rust-ui-vizia", "rust-ui-cxx-qt"]:
+            subprocess.run(["cargo", "build", "--release"], cwd=crate, check=True, stderr=sys.stderr, stdout=subprocess.DEVNULL)
+        else:
+            subprocess.run(["cargo", "build", "--release", "-p", crate], check=True, stderr=sys.stderr, stdout=subprocess.DEVNULL)
     except subprocess.CalledProcessError:
         print(f"Failed to build {crate}", file=sys.stderr)
         return {"size": "N/A", "rss": "Build Failed", "vsz": "Build Failed", "uss": "Build Failed"}
     
-    bin_path = f"./target/release/{crate}"
+    bin_path = f"./{crate}/target/release/{crate}" if crate in ["rust-ui-freya", "rust-ui-vizia", "rust-ui-cxx-qt"] else f"./target/release/{crate}"
     if not os.path.isfile(bin_path):
         # find the binary
         try:

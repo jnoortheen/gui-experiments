@@ -4,4 +4,4 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-slint = { version = "1.5.0", default-features = false, features = ["backend-winit", "renderer-software", "compat-1-2"] }
+slint = { version = "1.8.0", default-features = false, features = ["backend-winit", "renderer-software", "compat-1-2"] }

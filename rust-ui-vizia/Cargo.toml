@@ -1,0 +1,8 @@
+[package]
+name = "rust-ui-vizia"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+vizia = "0.4.0"
+[workspace]

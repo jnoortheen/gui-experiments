@@ -8,3 +8,6 @@ members = [
     "rust-ui-iui", "rust-ui-objc2",
     "rust-ui-slint", "rust-ui-wxdragon",
 ]
+exclude = ["rust-ui-freya", "rust-ui-vizia", "rust-ui-cxx-qt"]
+
+[profile.release]
