@@ -58,18 +58,19 @@ impl Render for Calculator {
 }
 
 fn main() {
-    App::new().run(|cx: &mut AppContext| {
+    Application::new().run(|cx: &mut App| {
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(Bounds {
-                origin: Point::new(0.into(), 0.into()),
-                size: Size { width: 300.into(), height: 400.into() }
+                origin: Point::new(px(0.0), px(0.0)),
+                size: Size { width: px(300.0), height: px(400.0) }
             })),
             ..Default::default()
         };
         cx.open_window(options, |_window, cx| {
-            cx.new_view(|_cx| Calculator {
+            cx.new(|_cx| Calculator {
                 display: "0".into(),
             })
         }).expect("failed to open window");
     });
 }
+
