@@ -4,10 +4,9 @@ members = [
     "eframe_template",
     "rust-ui-druid", "rust-ui-fltk", "rust-ui-gpui",
     "rust-ui-gtk",
-    "rust-ui-iced",
     "rust-ui-iui", "rust-ui-objc2",
     "rust-ui-slint", "rust-ui-wxdragon",
 ]
-exclude = ["rust-ui-freya", "rust-ui-vizia", "rust-ui-cxx-qt", "rust-ui-xilem", "rust-ui-iced-tiny-skia"]
+exclude = ["rust-ui-freya", "rust-ui-vizia", "rust-ui-cxx-qt", "rust-ui-xilem", "rust-ui-iced-tiny-skia", "rust-ui-iced"]
 
 [profile.release]

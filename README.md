@@ -20,9 +20,9 @@ These measurements were taken by running each basic example application natively
 | **gpui** (`rust-ui-gpui`)             | 6 MB        | 63.47 MB     | 25.9 MB      | GPU-accelerated UI framework                 |
 | **pyside6** (`python-ui-pyside`)      | N/A         | 110.42 MB    | 36.6 MB      | Python PySide6 bindings (no compilation)     |
 | **slint** (`rust-ui-slint`)           | 4 MB        | 102.25 MB    | 37.0 MB      | Using `winit` software renderer              |
+| **iced (git main)** (`rust-ui-iced`)  | 11 MB       | 92.62 MB     | 38.3 MB      | Latest `iced` from GitHub (`iced-rs/iced` master) |
 | **vizia** (`rust-ui-vizia`)           | 22 MB       | 105.02 MB    | 45.6 MB      | Declarative UI framework with Skia backend   |
 | **eframe** (`eframe_template`)        | 4 MB        | 99.67 MB     | 60.4 MB      |                                              |
-| **iced** (`rust-ui-iced`)             | 8 MB        | 90.89 MB     | 66.0 MB      | Default wgpu renderer                        |
 | **relm4** (`rust-ui-gtk`)             | 1 MB        | 97.11 MB     | 66.3 MB      | Built with relm4 (requires gtk4 system deps) |
 | **freya** (`rust-ui-freya`)           | 22 MB       | 97.02 MB     | 67.0 MB      | React-like UI using Dioxus & Skia renderer   |
 | **iced (tiny-skia)** (`rust-ui-iced-tiny-skia`) | 6 MB | 133.80 MB | 68.0 MB      | Calculator app using iced 0.14 with `tiny-skia` renderer |

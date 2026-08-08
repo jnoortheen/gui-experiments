@@ -1,8 +1,10 @@
 use iced::widget::{button, column, text};
-use iced::{Element, Sandbox, Settings};
+use iced::Element;
 
 pub fn main() -> iced::Result {
-    Counter::run(Settings::default())
+    iced::application(Counter::default, Counter::update, Counter::view)
+        .title("Counter - Iced")
+        .run()
 }
 
 #[derive(Default)]
@@ -16,17 +18,7 @@ enum Message {
     DecrementPressed,
 }
 
-impl Sandbox for Counter {
-    type Message = Message;
-
-    fn new() -> Self {
-        Self::default()
-    }
-
-    fn title(&self) -> String {
-        String::from("Counter - Iced")
-    }
-
+impl Counter {
     fn update(&mut self, message: Message) {
         match message {
             Message::IncrementPressed => {
@@ -38,7 +30,7 @@ impl Sandbox for Counter {
         }
     }
 
-    fn view(&self) -> Element<Message> {
+    fn view(&self) -> Element<'_, Message> {
         column![
             button("Increment").on_press(Message::IncrementPressed),
             text(self.value).size(50),
