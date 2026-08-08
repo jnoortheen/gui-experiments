@@ -22,8 +22,9 @@ These measurements were taken by running each basic example application natively
 | **slint** (`rust-ui-slint`)           | 4 MB        | 102.25 MB    | 37.0 MB      | Using `winit` software renderer              |
 | **vizia** (`rust-ui-vizia`)           | 22 MB       | 105.02 MB    | 45.6 MB      | Declarative UI framework with Skia backend   |
 | **eframe** (`eframe_template`)        | 4 MB        | 99.67 MB     | 60.4 MB      |                                              |
-| **iced** (`rust-ui-iced`)             | 8 MB        | 90.89 MB     | 66.0 MB      |                                              |
+| **iced** (`rust-ui-iced`)             | 8 MB        | 90.89 MB     | 66.0 MB      | Default wgpu renderer                        |
 | **relm4** (`rust-ui-gtk`)             | 1 MB        | 97.11 MB     | 66.3 MB      | Built with relm4 (requires gtk4 system deps) |
 | **freya** (`rust-ui-freya`)           | 22 MB       | 97.02 MB     | 67.0 MB      | React-like UI using Dioxus & Skia renderer   |
+| **iced (tiny-skia)** (`rust-ui-iced-tiny-skia`) | 6 MB | 133.80 MB | 68.0 MB      | Calculator app using iced 0.14 with `tiny-skia` renderer |
 | **dearpygui** (`python-ui-dearpygui`) | N/A         | 100.77 MB    | 80.3 MB      | Python Immediate Mode GUI                    |
 | **xilem** (`rust-ui-xilem`)           | 14 MB       | 109.56 MB    | 235.0 MB     | Modern UI framework by Linebender (Vello/Wgpu backend) |
