@@ -26,3 +26,4 @@ These measurements were taken by running each basic example application natively
 | **relm4** (`rust-ui-gtk`)             | 1 MB        | 97.11 MB     | 66.3 MB      | Built with relm4 (requires gtk4 system deps) |
 | **freya** (`rust-ui-freya`)           | 22 MB       | 97.02 MB     | 67.0 MB      | React-like UI using Dioxus & Skia renderer   |
 | **dearpygui** (`python-ui-dearpygui`) | N/A         | 100.77 MB    | 80.3 MB      | Python Immediate Mode GUI                    |
+| **xilem** (`rust-ui-xilem`)           | 14 MB       | 109.56 MB    | 235.0 MB     | Modern UI framework by Linebender (Vello/Wgpu backend) |

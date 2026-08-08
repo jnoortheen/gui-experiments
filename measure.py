@@ -20,6 +20,7 @@ DEFAULT_CRATES = [
     "rust-ui-vizia",
     "rust-ui-cxx-qt",
     "rust-ui-gpui",
+    "rust-ui-xilem",
 ]
 
 
@@ -36,7 +37,7 @@ def format_mb(kb_str):
 def measure_crate(crate):
     print(f"Building {crate}...", file=sys.stderr)
     try:
-        if crate in ["rust-ui-freya", "rust-ui-vizia", "rust-ui-cxx-qt"]:
+        if crate in ["rust-ui-freya", "rust-ui-vizia", "rust-ui-cxx-qt", "rust-ui-xilem"]:
             subprocess.run(
                 ["cargo", "build", "--release"],
                 cwd=crate,
@@ -57,7 +58,7 @@ def measure_crate(crate):
 
     bin_path = (
         f"./{crate}/target/release/{crate}"
-        if crate in ["rust-ui-freya", "rust-ui-vizia", "rust-ui-cxx-qt"]
+        if crate in ["rust-ui-freya", "rust-ui-vizia", "rust-ui-cxx-qt", "rust-ui-xilem"]
         else f"./target/release/{crate}"
     )
     if not os.path.isfile(bin_path):
