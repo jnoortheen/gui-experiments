@@ -3,5 +3,7 @@ name = "rust-ui-wxdragon"
 version = "0.1.0"
 edition = "2024"
 
+[workspace]
+
 [dependencies]
 wxdragon = "0.9.16"

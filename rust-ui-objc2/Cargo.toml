@@ -3,6 +3,8 @@ name = "rust-ui-objc2"
 version = "0.1.0"
 edition = "2024"
 
+[workspace]
+
 [dependencies]
 objc2 = "0.6.4"
 objc2-app-kit = "0.3.2"

@@ -38,30 +38,18 @@ def format_mb(kb_str):
 def measure_crate(crate):
     print(f"Building {crate}...", file=sys.stderr)
     try:
-        if crate in ["rust-ui-freya", "rust-ui-vizia", "rust-ui-cxx-qt", "rust-ui-xilem", "rust-ui-iced-tiny-skia", "rust-ui-iced"]:
-            subprocess.run(
-                ["cargo", "build", "--release"],
-                cwd=crate,
-                check=True,
-                stderr=sys.stderr,
-                stdout=subprocess.DEVNULL,
-            )
-        else:
-            subprocess.run(
-                ["cargo", "build", "--release", "-p", crate],
-                check=True,
-                stderr=sys.stderr,
-                stdout=subprocess.DEVNULL,
-            )
+        subprocess.run(
+            ["cargo", "build", "--release"],
+            cwd=crate,
+            check=True,
+            stderr=sys.stderr,
+            stdout=subprocess.DEVNULL,
+        )
     except subprocess.CalledProcessError:
         print(f"Failed to build {crate}", file=sys.stderr)
         return {"size": "N/A", "rss": "Build Failed", "uss": "Build Failed"}
 
-    bin_path = (
-        f"./{crate}/target/release/{crate}"
-        if crate in ["rust-ui-freya", "rust-ui-vizia", "rust-ui-cxx-qt", "rust-ui-xilem", "rust-ui-iced-tiny-skia", "rust-ui-iced"]
-        else f"./target/release/{crate}"
-    )
+    bin_path = f"./{crate}/target/release/{crate}"
     if not os.path.isfile(bin_path):
         # find the binary
         try:
@@ -69,7 +57,7 @@ def measure_crate(crate):
                 subprocess.check_output(
                     [
                         "find",
-                        "./target/release",
+                        f"./{crate}/target/release",
                         "-maxdepth",
                         "1",
                         "-name",
@@ -87,6 +75,7 @@ def measure_crate(crate):
 
         if not bin_path or not os.path.isfile(bin_path):
             return {"size": "N/A", "rss": "Binary not found", "uss": "Binary not found"}
+
 
     size_output = subprocess.check_output(["du", "-m", bin_path], text=True)
     size_mb = size_output.split()[0] + " MB"

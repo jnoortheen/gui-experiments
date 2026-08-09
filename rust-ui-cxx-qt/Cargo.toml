@@ -3,6 +3,8 @@ name = "rust-ui-cxx-qt"
 version = "0.1.0"
 edition = "2024"
 
+[workspace]
+
 [dependencies]
 cxx = "1.0"
 cxx-qt = "0.7"
