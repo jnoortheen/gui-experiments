@@ -110,6 +110,40 @@ def build(app_info: App) -> Built | None:
             "size": "N/A",
         }
 
+    elif "swift" in app_dir:
+        print(f"Building Swift app {app_dir}...", file=sys.stderr)
+        try:
+            subprocess.run(
+                ["swift", "build", "-c", "release"],
+                cwd=abs_app_dir,
+                check=True,
+                stderr=sys.stderr,
+                stdout=subprocess.DEVNULL,
+            )
+        except subprocess.CalledProcessError:
+            print(f"Failed to build Swift app {app_dir}", file=sys.stderr)
+            return None
+
+        bin_dir = os.path.join(abs_app_dir, ".build", "release")
+        bin_name = os.path.basename(app_dir)
+        bin_path = os.path.join(bin_dir, bin_name)
+        if not os.path.isfile(bin_path):
+            bin_path = None
+            if os.path.exists(bin_dir):
+                real_bin_dir = os.path.realpath(bin_dir)
+                for f in os.listdir(real_bin_dir):
+                    fp = os.path.join(real_bin_dir, f)
+                    if os.path.isfile(fp) and os.access(fp, os.X_OK) and not f.endswith((".d", ".build", ".product")):
+                        bin_path = fp
+                        break
+        if not bin_path or not os.path.isfile(bin_path):
+            return None
+        size_mb = os.path.getsize(bin_path) / (1024 * 1024)
+        return {
+            "run_cmd": [bin_path],
+            "size": f"{round(size_mb)} MB",
+        }
+
     return None
 
 
@@ -257,23 +291,46 @@ def main(apps: list[App]):
 
 def get_apps() -> list[App]:
     csv_path = Path(__file__).parent / "results.csv"
+    apps: list[App] = []
+    known_frameworks = set()
     if csv_path.exists():
-        apps: list[App] = []
         with open(csv_path, "r", encoding="utf-8", newline="") as f:
             reader = csv.DictReader(f)
             for row in reader:
+                fw = row["Framework"].strip()
+                known_frameworks.add(fw)
                 apps.append(
                     {
-                        "framework": row["Framework"].strip(),
+                        "framework": fw,
                         "binary_size": row["Binary Size"].strip(),
                         "rss": row["Memory (RSS)"].strip(),
                         "uss": row["Unique (USS)"].strip(),
                         "notes": row["Notes"].strip(),
                     }
                 )
-        return apps
 
-    return []
+    root = Path(__file__).parent
+    for item in root.iterdir():
+        if item.is_dir() and not item.name.startswith((".", "__")) and item.name not in ("target", ".venv"):
+            if item.name not in known_frameworks and (
+                (item / "Cargo.toml").exists()
+                or (item / "go.mod").exists()
+                or (item / "Package.swift").exists()
+                or (item / "main.py").exists()
+            ):
+                notes = ""
+                if "swift" in item.name:
+                    notes = "Native SwiftUI framework (macOS)"
+                apps.append(
+                    {
+                        "framework": item.name,
+                        "binary_size": "N/A",
+                        "rss": "N/A",
+                        "uss": "N/A",
+                        "notes": notes,
+                    }
+                )
+    return apps
 
 
 if __name__ == "__main__":
