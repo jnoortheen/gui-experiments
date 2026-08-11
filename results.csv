@@ -1,0 +1,19 @@
+Framework,Binary Size,Memory (RSS),Unique (USS),Notes
+rust-ui-cxx-qt,2 MB,66.72 MB,11.6 MB,Qt integration in Rust via CXX and QML
+rust-ui-objc2,0 MB,69.03 MB,14.1 MB,Using raw objc2 AppKit bindings
+rust-ui-iui,1 MB,78.03 MB,15.9 MB,
+rust-ui-druid,1 MB,82.44 MB,17.5 MB,
+rust-ui-wxdragon,8 MB,61.47 MB,21.5 MB,Using static wxWidgets bindings
+rust-ui-fltk,1 MB,91.69 MB,25.5 MB,Using static FLTK C++ bindings
+rust-ui-slint,11 MB,92.61 MB,25.9 MB,Using `winit` software renderer
+rust-ui-gpui,5 MB,63.41 MB,26.1 MB,GPU-accelerated UI framework
+rust-ui-gtk,1 MB,96.73 MB,26.2 MB,Built with relm4 (requires gtk4 system deps)
+python-ui-pyside,N/A,110.39 MB,37.0 MB,Python PySide6 bindings (no compilation)
+rust-ui-iced,10 MB,91.84 MB,38.0 MB,Latest `iced` from GitHub (`iced-rs/iced` master)
+rust-ui-vizia,22 MB,97.33 MB,44.9 MB,Declarative UI framework with Skia backend
+eframe_template,3 MB,92.25 MB,59.5 MB,
+rust-ui-freya,22 MB,96.81 MB,67.3 MB,React-like UI using Dioxus & Skia renderer
+rust-ui-iced-tiny-skia,5 MB,133.42 MB,68.1 MB,Calculator app using iced 0.14 with `tiny-skia` renderer
+python-ui-dearpygui,N/A,100.55 MB,78.6 MB,Python Immediate Mode GUI
+go-ui-fyne,30 MB,167.66 MB,102.2 MB,Cross-platform GUI in Go using Fyne
+rust-ui-xilem,13 MB,109.02 MB,232.2 MB,Modern UI framework by Linebender (Vello/Wgpu backend)
