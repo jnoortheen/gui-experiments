@@ -457,6 +457,9 @@ def main(apps: list[App]):
         print(render_table(gpu_results))
 
 
+DISCONTINUED_FRAMEWORKS = {"rust-ui-druid"}
+
+
 def get_apps() -> list[App]:
     root = Path(__file__).parent
     _, framework_notes = load_readme_data()
@@ -466,6 +469,7 @@ def get_apps() -> list[App]:
             item.is_dir()
             and not item.name.startswith((".", "__"))
             and item.name not in ("target", ".venv")
+            and item.name not in DISCONTINUED_FRAMEWORKS
             and (
                 (item / "Cargo.toml").exists()
                 or (item / "go.mod").exists()
@@ -485,6 +489,7 @@ def get_apps() -> list[App]:
                 }
             )
     return apps
+
 
 
 if __name__ == "__main__":

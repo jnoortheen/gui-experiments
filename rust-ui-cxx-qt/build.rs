@@ -1,12 +1,13 @@
 use cxx_qt_build::{CxxQtBuilder, QmlModule};
 
 fn main() {
-    CxxQtBuilder::new()
-        .qml_module(QmlModule {
-            uri: "com.kdab.cxx_qt.demo",
-            rust_files: &["src/cxxqt_object.rs"],
-            qml_files: &["qml/main.qml"],
-            ..Default::default()
-        })
+    let qml_module = QmlModule::new("com.kdab.cxx_qt.demo")
+        .qml_file("qml/main.qml");
+
+    CxxQtBuilder::new_qml_module(qml_module)
+        .file("src/cxxqt_object.rs")
         .build();
 }
+
+
+

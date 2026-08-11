@@ -4,8 +4,12 @@
 
 // When compiling natively:
 #[cfg(not(target_arch = "wasm32"))]
-fn main() {
-    let app = eframe_template::TemplateApp::default();
+fn main() -> eframe::Result {
     let native_options = eframe::NativeOptions::default();
-    eframe::run_native(Box::new(app), native_options);
+    eframe::run_native(
+        "eframe template",
+        native_options,
+        Box::new(|cc| Ok(Box::new(eframe_template::TemplateApp::new(cc)))),
+    )
 }
+
