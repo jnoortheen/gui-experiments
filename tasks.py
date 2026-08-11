@@ -7,7 +7,6 @@
 # ///
 
 import argparse
-import csv
 import json
 import os
 import subprocess
@@ -31,6 +30,42 @@ class App(TypedDict):
 class Built(TypedDict):
     run_cmd: list[str]
     size: str
+
+
+NATIVE_CONTROLS_FRAMEWORKS = {
+    "swiftui-calculator",
+    "rust-ui-objc2",
+    "rust-ui-cxx-qt",
+    "rust-ui-iui",
+    "rust-ui-druid",
+    "rust-ui-fltk",
+    "rust-ui-gtk",
+    "rust-ui-wxdragon",
+    "python-ui-pyside",
+}
+
+FRAMEWORK_NOTES = {
+    "rust-ui-cxx-qt": "Qt integration in Rust via CXX and QML",
+    "rust-ui-objc2": "Using raw objc2 AppKit bindings",
+    "rust-ui-iui": "libui C bindings",
+    "rust-ui-druid": "Piet / native platform backend (CoreGraphics)",
+    "swiftui-calculator": "Native SwiftUI framework (macOS)",
+    "rust-ui-wxdragon": "Using static wxWidgets bindings",
+    "rust-ui-fltk": "Using static FLTK C++ bindings",
+    "rust-ui-gtk": "Built with relm4 (requires GTK4 system deps)",
+    "python-ui-pyside": "Python PySide6 bindings (Qt6)",
+    "rust-ui-gpui": "GPU-accelerated UI framework by Zed",
+    "rust-ui-slint": "Using `winit` software renderer",
+    "rust-ui-iced": "Latest `iced` with wgpu renderer",
+    "rust-ui-iced-tiny-skia": "iced with `tiny-skia` software renderer",
+    "eframe_template": "egui immediate mode GPU renderer (wgpu/glow)",
+    "rust-ui-freya": "React-like UI using Dioxus & Skia GPU renderer",
+    "rust-ui-vizia": "Declarative UI framework with Skia backend",
+    "python-ui-dearpygui": "Python Immediate Mode GUI (OpenGL)",
+    "go-ui-fyne": "Cross-platform GUI in Go using Fyne (OpenGL)",
+    "rust-ui-xilem": "Modern UI framework by Linebender (Vello/Wgpu backend)",
+    "rust-ui-ply-calculator": "Immediate mode GUI built on Ply / Macroquad / Miniquad (OpenGL)",
+}
 
 
 def build(app_info: App) -> Built | None:
@@ -240,23 +275,60 @@ def measure(app_info: App) -> dict:
     }
 
 
+def render_table(results: list[dict]) -> str:
+    lines = [
+        "| Framework | Binary Size | Memory (RSS) | Unique (USS) | Notes |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for r in results:
+        lines.append(
+            f"| {r['framework']} | {r['binary_size']} | {r['rss']} | {r['uss']} | {r['notes']} |"
+        )
+    return "\n".join(lines)
+
+
 def update_readme(results: list[dict]) -> None:
+    native_results = [
+        r for r in results if r["framework"] in NATIVE_CONTROLS_FRAMEWORKS
+    ]
+    gpu_results = [
+        r for r in results if r["framework"] not in NATIVE_CONTROLS_FRAMEWORKS
+    ]
+
+    native_results.sort(key=lambda x: x["uss_val"])
+    gpu_results.sort(key=lambda x: x["uss_val"])
+
+    readme_content = f"""# GUI Experiments & Memory Footprint Comparison
+
+This repository contains minimal GUI calculator experiments across various frameworks and programming languages.
+
+## Memory Footprint & Binary Size Comparison
+
+Here is a comparison of memory usage (Resident Set Size & Physical Footprint / Unique Set Size) and compiled release binary size for each framework, measured natively on macOS.
+
+The results are grouped by framework architecture (**Native Controls** vs **GPU Based & Custom Renderers**) and sorted by **Unique (USS)** memory usage ascending.
+
+### Native Controls (OS Platform Widgets & C-Bindings)
+
+{render_table(native_results)}
+
+### GPU Based & Custom Renderers
+
+{render_table(gpu_results)}
+"""
+    readme_path = Path(__file__).parent / "README.md"
+    with open(readme_path, "w", encoding="utf-8") as f:
+        f.write(readme_content)
+
+    print("\nSuccessfully updated README.md!", file=sys.stderr)
+
+    # Remove obsolete files if present
+    rst_path = Path(__file__).parent / "README.rst"
+    if rst_path.exists():
+        rst_path.unlink()
     csv_path = Path(__file__).parent / "results.csv"
-    fieldnames = ["Framework", "Binary Size", "Memory (RSS)", "Unique (USS)", "Notes"]
-    with open(csv_path, "w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
-        writer.writeheader()
-        for r in results:
-            writer.writerow(
-                {
-                    "Framework": r["framework"],
-                    "Binary Size": r["binary_size"],
-                    "Memory (RSS)": r["rss"],
-                    "Unique (USS)": r["uss"],
-                    "Notes": r["notes"],
-                }
-            )
-    print("\nSuccessfully updated results.csv!", file=sys.stderr)
+    if csv_path.exists():
+        csv_path.unlink()
 
 
 def main(apps: list[App]):
@@ -266,7 +338,7 @@ def main(apps: list[App]):
     parser.add_argument(
         "--update-readme",
         action="store_true",
-        help="Update results.csv with the results",
+        help="Update README.md directly with the Markdown tables",
     )
     args = parser.parse_args()
 
@@ -275,55 +347,45 @@ def main(apps: list[App]):
         res = measure(app_info)
         results.append(res)
 
-    # Sort by Unique memory (USS/footprint_val) ascending
-    results.sort(key=lambda x: x["uss_val"])
+    native_results = [
+        r for r in results if r["framework"] in NATIVE_CONTROLS_FRAMEWORKS
+    ]
+    gpu_results = [
+        r for r in results if r["framework"] not in NATIVE_CONTROLS_FRAMEWORKS
+    ]
 
-    print("\n| Framework | Binary Size | Memory (RSS) | Unique (USS) | Notes |")
-    print("| --- | --- | --- | --- | --- |")
-    for r in results:
-        print(
-            f"| {r['framework']} | {r['binary_size']} | {r['rss']} | {r['uss']} | {r['notes']} |"
-        )
+    native_results.sort(key=lambda x: x["uss_val"])
+    gpu_results.sort(key=lambda x: x["uss_val"])
+
+    print("\n### Native Controls (OS Platform Widgets & C-Bindings)\n")
+    print(render_table(native_results))
+    print("\n### GPU Based & Custom Renderers\n")
+    print(render_table(gpu_results))
 
     if args.update_readme:
         update_readme(results)
 
 
 def get_apps() -> list[App]:
-    csv_path = Path(__file__).parent / "results.csv"
-    apps: list[App] = []
-    known_frameworks = set()
-    if csv_path.exists():
-        with open(csv_path, "r", encoding="utf-8", newline="") as f:
-            reader = csv.DictReader(f)
-            for row in reader:
-                fw = row["Framework"].strip()
-                known_frameworks.add(fw)
-                apps.append(
-                    {
-                        "framework": fw,
-                        "binary_size": row["Binary Size"].strip(),
-                        "rss": row["Memory (RSS)"].strip(),
-                        "uss": row["Unique (USS)"].strip(),
-                        "notes": row["Notes"].strip(),
-                    }
-                )
-
     root = Path(__file__).parent
-    for item in root.iterdir():
-        if item.is_dir() and not item.name.startswith((".", "__")) and item.name not in ("target", ".venv"):
-            if item.name not in known_frameworks and (
+    apps: list[App] = []
+    for item in sorted(root.iterdir()):
+        if (
+            item.is_dir()
+            and not item.name.startswith((".", "__"))
+            and item.name not in ("target", ".venv")
+        ):
+            if (
                 (item / "Cargo.toml").exists()
                 or (item / "go.mod").exists()
                 or (item / "Package.swift").exists()
                 or (item / "main.py").exists()
             ):
-                notes = ""
-                if "swift" in item.name:
-                    notes = "Native SwiftUI framework (macOS)"
+                name = item.name
+                notes = FRAMEWORK_NOTES.get(name, "")
                 apps.append(
                     {
-                        "framework": item.name,
+                        "framework": name,
                         "binary_size": "N/A",
                         "rss": "N/A",
                         "uss": "N/A",
