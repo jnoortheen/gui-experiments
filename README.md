@@ -12,7 +12,7 @@ The results are grouped by framework architecture (**Native Controls** vs **GPU 
 
 | Framework          | Binary Size | Memory (RSS) | Unique (USS) | Peak Memory | Notes                                        |
 | ------------------ | ----------- | ------------ | ------------ | ----------- | -------------------------------------------- |
-| rust-ui-cxx-qt     | 3 MB        | 66.70 MB     | 11.6 MB      | N/A         | Qt integration in Rust via CXX and QML       |
+| rust-ui-cxx-qt     | 3 MB        | 66.70 MB     | 11.6 MB      | 11.7 MB     | Qt integration in Rust via CXX and QML       |
 | rust-ui-objc2      | 0 MB        | 69.02 MB     | 14.1 MB      | N/A         | Using raw objc2 AppKit bindings              |
 | rust-ui-iui        | 1 MB        | 78.20 MB     | 16.1 MB      | N/A         | libui C bindings                             |
 | swiftui-calculator | 0 MB        | 82.52 MB     | 20.2 MB      | N/A         | Native SwiftUI framework (macOS)             |
@@ -31,6 +31,7 @@ The results are grouped by framework architecture (**Native Controls** vs **GPU 
 | rust-ui-iced           | 10 MB       | 91.83 MB     | 37.9 MB      | N/A         | Latest `iced` with wgpu renderer                                  |
 | rust-ui-vizia          | 22 MB       | 97.17 MB     | 44.8 MB      | N/A         | Declarative UI framework with Skia backend                        |
 | flutter-calculator     | 37 MB       | 125.08 MB    | 60.4 MB      | 140.9 MB    | Flutter desktop for macOS (Impeller / Skia GPU renderer)          |
+| rust-ui-floem          | 11 MB       | 109.44 MB    | 64.6 MB      | 141.9 MB    | Reactive GUI framework in Rust by Lapce (vger renderer)           |
 | rust-ui-iced-tiny-skia | 5 MB        | 133.81 MB    | 68.3 MB      | N/A         | iced with `tiny-skia` software renderer                           |
 | python-ui-dearpygui    | N/A         | 100.48 MB    | 78.5 MB      | N/A         | Python Immediate Mode GUI (OpenGL)                                |
 | eframe_template        | 6 MB        | 120.39 MB    | 93.9 MB      | N/A         | egui immediate mode GPU renderer (wgpu/glow)                      |
@@ -55,3 +56,8 @@ The results are grouped by framework architecture (**Native Controls** vs **GPU 
   - It can be considered a slimmed down version of electron or tauri
   - It embed blitz browser engine and uses html/css for UI elements.
   - GPU renderers are used underhood.
+
+- Floem:
+  - used v0.2.0 which was release 2 years ago (as on Aug 2026)
+  - the development seems to have slowed.
+  - this is used for the lapce editor
