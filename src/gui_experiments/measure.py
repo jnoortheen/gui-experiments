@@ -95,7 +95,7 @@ def measure(app_info: App) -> App:
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
-    time.sleep(10.0)
+    time.sleep(15.0)
 
     if proc.poll() is not None:
         return {
@@ -120,4 +120,3 @@ def measure(app_info: App) -> App:
         "peak": peak_str,
         "notes": app_info["notes"],
     }
-

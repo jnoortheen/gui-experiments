@@ -23,20 +23,21 @@ The results are grouped by framework architecture (**Native Controls** vs **GPU 
 
 ### GPU Based & Custom Renderers
 
-| Framework              | Binary Size | Memory (RSS) | Unique (USS) | Peak Memory | Notes                                                           |
-| ---------------------- | ----------- | ------------ | ------------ | ----------- | --------------------------------------------------------------- |
-| rust-ui-slint          | 11 MB       | 92.19 MB     | 25.5 MB      | N/A         | Using `winit` software renderer                                 |
-| rust-ui-gpui           | 5 MB        | 63.12 MB     | 25.8 MB      | N/A         | GPU-accelerated UI framework by Zed                             |
-| rust-ui-freya          | 20 MB       | 90.80 MB     | 32.9 MB      | N/A         | React-like UI using Dioxus & Skia GPU renderer                  |
-| rust-ui-iced           | 10 MB       | 91.83 MB     | 37.9 MB      | N/A         | Latest `iced` with wgpu renderer                                |
-| rust-ui-vizia          | 22 MB       | 97.17 MB     | 44.8 MB      | N/A         | Declarative UI framework with Skia backend                      |
-| flutter-calculator     | 37 MB       | 125.08 MB    | 60.4 MB      | 140.9 MB    | Flutter desktop for macOS (Impeller / Skia GPU renderer)        |
-| rust-ui-iced-tiny-skia | 5 MB        | 133.81 MB    | 68.3 MB      | N/A         | iced with `tiny-skia` software renderer                         |
-| python-ui-dearpygui    | N/A         | 100.48 MB    | 78.5 MB      | N/A         | Python Immediate Mode GUI (OpenGL)                              |
-| eframe_template        | 6 MB        | 120.39 MB    | 93.9 MB      | N/A         | egui immediate mode GPU renderer (wgpu/glow)                    |
-| go-ui-fyne             | 30 MB       | 168.92 MB    | 101.0 MB     | N/A         | Cross-platform GUI in Go using Fyne (OpenGL)                    |
-| rust-ui-xilem          | 13 MB       | 108.94 MB    | 227.5 MB     | N/A         | Modern UI framework by Linebender (Vello/Wgpu backend)          |
-| rust-ui-ply-calculator | 2 MB        | 102.89 MB    | 257.5 MB     | N/A         | Immediate mode GUI built on Ply / Macroquad / Miniquad (OpenGL) |
+| Framework              | Binary Size | Memory (RSS) | Unique (USS) | Peak Memory | Notes                                                             |
+| ---------------------- | ----------- | ------------ | ------------ | ----------- | ----------------------------------------------------------------- |
+| rust-ui-slint          | 11 MB       | 92.19 MB     | 25.5 MB      | N/A         | Using `winit` software renderer                                   |
+| rust-ui-gpui           | 5 MB        | 63.12 MB     | 25.8 MB      | N/A         | GPU-accelerated UI framework by Zed                               |
+| rust-ui-freya          | 20 MB       | 90.80 MB     | 32.9 MB      | N/A         | React-like UI using Dioxus & Skia GPU renderer                    |
+| rust-ui-iced           | 10 MB       | 91.83 MB     | 37.9 MB      | N/A         | Latest `iced` with wgpu renderer                                  |
+| rust-ui-vizia          | 22 MB       | 97.17 MB     | 44.8 MB      | N/A         | Declarative UI framework with Skia backend                        |
+| flutter-calculator     | 37 MB       | 125.08 MB    | 60.4 MB      | 140.9 MB    | Flutter desktop for macOS (Impeller / Skia GPU renderer)          |
+| rust-ui-iced-tiny-skia | 5 MB        | 133.81 MB    | 68.3 MB      | N/A         | iced with `tiny-skia` software renderer                           |
+| python-ui-dearpygui    | N/A         | 100.48 MB    | 78.5 MB      | N/A         | Python Immediate Mode GUI (OpenGL)                                |
+| eframe_template        | 6 MB        | 120.39 MB    | 93.9 MB      | N/A         | egui immediate mode GPU renderer (wgpu/glow)                      |
+| go-ui-fyne             | 30 MB       | 168.92 MB    | 101.0 MB     | N/A         | Cross-platform GUI in Go using Fyne (OpenGL)                      |
+| rust-ui-xilem          | 13 MB       | 108.94 MB    | 227.5 MB     | N/A         | Modern UI framework by Linebender (Vello/Wgpu backend)            |
+| rust-ui-dioxus-native  | 26 MB       | 107.72 MB    | 229.4 MB     | 255.4 MB    | Dioxus Native with Blitz rendering engine (Stylo + Taffy + Vello) |
+| rust-ui-ply-calculator | 2 MB        | 102.89 MB    | 257.5 MB     | N/A         | Immediate mode GUI built on Ply / Macroquad / Miniquad (OpenGL)   |
 
 ### Discontinued & Legacy Frameworks
 
@@ -49,3 +50,8 @@ The results are grouped by framework architecture (**Native Controls** vs **GPU 
 - Flutter:
   - the UI looks nice. LLMs were able to generate nice boilerplates.
   - the memory usage gets reduced after some time to around 60MB on macOS
+
+- dioxus
+  - It can be considered a slimmed down version of electron or tauri
+  - It embed blitz browser engine and uses html/css for UI elements.
+  - GPU renderers are used underhood.
