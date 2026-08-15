@@ -43,3 +43,9 @@ The results are grouped by framework architecture (**Native Controls** vs **GPU 
 | Framework     | Binary Size | Memory (RSS) | Unique (USS) | Peak Memory | Notes                                                                            |
 | ------------- | ----------- | ------------ | ------------ | ----------- | -------------------------------------------------------------------------------- |
 | rust-ui-druid | 1 MB        | 82.38 MB     | 17.5 MB      | N/A         | Discontinued framework (superseded by Xilem); Piet / CoreGraphics native backend |
+
+## General Notes
+
+- Flutter:
+  - the UI looks nice. LLMs were able to generate nice boilerplates.
+  - the memory usage gets reduced after some time to around 60MB on macOS
