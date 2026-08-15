@@ -30,6 +30,7 @@ The results are grouped by framework architecture (**Native Controls** vs **GPU 
 | rust-ui-freya          | 20 MB       | 90.80 MB     | 32.9 MB      | React-like UI using Dioxus & Skia GPU renderer                  |
 | rust-ui-iced           | 10 MB       | 91.83 MB     | 37.9 MB      | Latest `iced` with wgpu renderer                                |
 | rust-ui-vizia          | 22 MB       | 97.17 MB     | 44.8 MB      | Declarative UI framework with Skia backend                      |
+| flutter-calculator     | 37 MB       | 128.16 MB    | 62.0 MB      | Flutter desktop for macOS (Impeller / Skia GPU renderer)        |
 | rust-ui-iced-tiny-skia | 5 MB        | 133.81 MB    | 68.3 MB      | iced with `tiny-skia` software renderer                         |
 | python-ui-dearpygui    | N/A         | 100.48 MB    | 78.5 MB      | Python Immediate Mode GUI (OpenGL)                              |
 | eframe_template        | 6 MB        | 120.39 MB    | 93.9 MB      | egui immediate mode GPU renderer (wgpu/glow)                    |

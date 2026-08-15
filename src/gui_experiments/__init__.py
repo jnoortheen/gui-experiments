@@ -52,6 +52,7 @@ def get_apps() -> Iterator[str]:
                 or (item / "go.mod").exists()
                 or (item / "Package.swift").exists()
                 or (item / "main.py").exists()
+                or (item / "pubspec.yaml").exists()
             )
         ):
             yield item.name

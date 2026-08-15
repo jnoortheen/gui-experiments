@@ -120,5 +120,11 @@ Cargo.lock
 .build/
 .swiftpm/
 xcuserdata/
-*.xcodeproj
-*.xcworkspace
+
+### Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
