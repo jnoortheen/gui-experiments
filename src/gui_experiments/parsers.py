@@ -33,7 +33,12 @@ def parse_readme_full() -> Iterator[App]:
             parts = [p.strip() for p in line_str.split("|")[1:-1]]
             if len(parts) < 5:
                 continue
-            fw_name, bin_size, rss, uss, notes = parts
+            if len(parts) >= 6:
+                fw_name, bin_size, rss, uss, peak, notes = parts[:6]
+            else:
+                fw_name, bin_size, rss, uss, notes = parts[:5]
+                peak = "N/A"
+
             if not fw_name:
                 continue
             yield {
@@ -41,6 +46,7 @@ def parse_readme_full() -> Iterator[App]:
                 "binary_size": bin_size,
                 "rss": rss,
                 "uss": uss,
+                "peak": peak,
                 "notes": notes,
             }
 
@@ -54,7 +60,7 @@ def update_readme_single_entry(result: App) -> None:
     for line in content.splitlines(keepends=True):
         if line.strip().startswith("| ") and result["framework"] in line:
             new_lines.append(
-                f"| {result['framework']} | {result['binary_size']} | {result['rss']} | {result['uss']} | {result['notes']} |\n"
+                f"| {result['framework']} | {result['binary_size']} | {result['rss']} | {result['uss']} | {result['peak']} | {result['notes']} |\n"
             )
         else:
             new_lines.append(line)

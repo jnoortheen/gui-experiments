@@ -21,8 +21,9 @@ def _get_rss_str(pid: int, app_dir: str) -> str:
         return "N/A"
 
 
-def _sample_footprint(pid: int, app_dir: str) -> tuple[str, float]:
+def _sample_footprint(pid: int, app_dir: str) -> tuple[str, str, float]:
     footprint_str = "N/A"
+    peak_str = "N/A"
     footprint_val = float("inf")
     try:
         with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as tf:
@@ -40,10 +41,13 @@ def _sample_footprint(pid: int, app_dir: str) -> tuple[str, float]:
                 data = json.load(f)
 
             bytes_val = None
+            peak_bytes_val = None
             if isinstance(data, dict):
                 processes = data.get("processes")
                 if processes:
-                    bytes_val = processes[0].get("auxiliary", {}).get("phys_footprint")
+                    aux = processes[0].get("auxiliary", {})
+                    bytes_val = aux.get("phys_footprint")
+                    peak_bytes_val = aux.get("phys_footprint_peak")
                 if bytes_val is None:
                     bytes_val = data.get("total footprint")
 
@@ -51,11 +55,15 @@ def _sample_footprint(pid: int, app_dir: str) -> tuple[str, float]:
                 footprint_val = bytes_val / (1024 * 1024)
                 footprint_str = f"{footprint_val:.1f} MB"
 
+            if peak_bytes_val is not None:
+                peak_val = peak_bytes_val / (1024 * 1024)
+                peak_str = f"{peak_val:.1f} MB"
+
             os.unlink(json_path)
     except (subprocess.SubprocessError, OSError, json.JSONDecodeError) as e:
         print(f"Footprint error for {app_dir}: {e}", file=sys.stderr)
 
-    return footprint_str, footprint_val
+    return footprint_str, peak_str, footprint_val
 
 
 def _terminate_proc(proc: subprocess.Popen) -> None:
@@ -76,17 +84,18 @@ def measure(app_info: App) -> App:
             "binary_size": "Build Failed",
             "rss": "Build Failed",
             "uss": "Build Failed",
+            "peak": "Build Failed",
             "notes": app_info["notes"],
         }
 
-    print(f"Running {app_dir} and measuring with footprint...", file=sys.stderr)
+    print(f"Running {app_dir} and sustaining for 10s...", file=sys.stderr)
     proc = subprocess.Popen(
         built["run_cmd"],
         cwd=abs_app_dir,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
-    time.sleep(3.5)
+    time.sleep(10.0)
 
     if proc.poll() is not None:
         return {
@@ -94,12 +103,13 @@ def measure(app_info: App) -> App:
             "binary_size": built["size"],
             "rss": "N/A",
             "uss": "Exited Early",
+            "peak": "Exited Early",
             "notes": app_info["notes"],
         }
 
     pid = proc.pid
     rss_str = _get_rss_str(pid, app_dir)
-    footprint_str, _ = _sample_footprint(pid, app_dir)
+    footprint_str, peak_str, _ = _sample_footprint(pid, app_dir)
     _terminate_proc(proc)
 
     return {
@@ -107,5 +117,7 @@ def measure(app_info: App) -> App:
         "binary_size": built["size"],
         "rss": rss_str,
         "uss": footprint_str,
+        "peak": peak_str,
         "notes": app_info["notes"],
     }
+

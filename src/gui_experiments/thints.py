@@ -6,6 +6,7 @@ class App(TypedDict):
     binary_size: str
     rss: str
     uss: str
+    peak: str
     notes: str
 
 
