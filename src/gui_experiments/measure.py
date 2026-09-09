@@ -81,11 +81,13 @@ def measure(app_info: App) -> App:
     if not built:
         return {
             "framework": app_dir,
+            "version": app_info.get("version", "N/A"),
+            "released": app_info.get("released", "N/A"),
             "binary_size": "Build Failed",
             "rss": "Build Failed",
             "uss": "Build Failed",
             "peak": "Build Failed",
-            "notes": app_info["notes"],
+            "notes": app_info.get("notes", ""),
         }
 
     print(f"Running {app_dir} and sustaining for 10s...", file=sys.stderr)
@@ -100,11 +102,13 @@ def measure(app_info: App) -> App:
     if proc.poll() is not None:
         return {
             "framework": app_dir,
+            "version": app_info.get("version", "N/A"),
+            "released": app_info.get("released", "N/A"),
             "binary_size": built["size"],
             "rss": "N/A",
             "uss": "Exited Early",
             "peak": "Exited Early",
-            "notes": app_info["notes"],
+            "notes": app_info.get("notes", ""),
         }
 
     pid = proc.pid
@@ -114,9 +118,11 @@ def measure(app_info: App) -> App:
 
     return {
         "framework": app_dir,
+        "version": app_info.get("version", "N/A"),
+        "released": app_info.get("released", "N/A"),
         "binary_size": built["size"],
         "rss": rss_str,
         "uss": footprint_str,
         "peak": peak_str,
-        "notes": app_info["notes"],
+        "notes": app_info.get("notes", ""),
     }

@@ -56,4 +56,3 @@ def get_apps() -> Iterator[str]:
             )
         ):
             yield item.name
-

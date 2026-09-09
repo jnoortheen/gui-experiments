@@ -1,8 +1,10 @@
 from typing import TypedDict
 
 
-class App(TypedDict):
+class App(TypedDict, total=False):
     framework: str
+    version: str
+    released: str
     binary_size: str
     rss: str
     uss: str

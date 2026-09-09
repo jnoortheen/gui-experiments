@@ -33,16 +33,22 @@ def parse_readme_full() -> Iterator[App]:
             parts = [p.strip() for p in line_str.split("|")[1:-1]]
             if len(parts) < 5:
                 continue
-            if len(parts) >= 6:
+            if len(parts) >= 8:
+                fw_name, version, released, bin_size, rss, uss, peak, notes = parts[:8]
+            elif len(parts) == 6:
                 fw_name, bin_size, rss, uss, peak, notes = parts[:6]
+                version, released = "N/A", "N/A"
             else:
                 fw_name, bin_size, rss, uss, notes = parts[:5]
+                version, released = "N/A", "N/A"
                 peak = "N/A"
 
             if not fw_name:
                 continue
             yield {
                 "framework": fw_name,
+                "version": version,
+                "released": released,
                 "binary_size": bin_size,
                 "rss": rss,
                 "uss": uss,
@@ -57,27 +63,27 @@ def update_readme_single_entry(result: App) -> None:
 
     content = readme_path.read_text(encoding="utf-8")
     new_lines = []
+    version = result.get("version", "N/A")
+    released = result.get("released", "N/A")
     for line in content.splitlines(keepends=True):
         if line.strip().startswith("| ") and result["framework"] in line:
-            new_lines.append(
-                f"| {result['framework']} | {result['binary_size']} | {result['rss']} | {result['uss']} | {result['peak']} | {result['notes']} |\n"
-            )
+            parts = [p.strip() for p in line.strip().split("|")[1:-1]]
+            if len(parts) >= 8:
+                row_ver = version if version != "N/A" else parts[1]
+                row_rel = released if released != "N/A" else parts[2]
+                new_lines.append(
+                    f"| {result['framework']} | {row_ver} | {row_rel} | {result['binary_size']} | {result['rss']} | {result['uss']} | {result['peak']} | {result['notes']} |\n"
+                )
+            else:
+                new_lines.append(
+                    f"| {result['framework']} | {version} | {released} | {result['binary_size']} | {result['rss']} | {result['uss']} | {result['peak']} | {result['notes']} |\n"
+                )
         else:
             new_lines.append(line)
 
     sort_tables(new_lines)
 
     readme_path.write_text("".join(new_lines), encoding="utf-8")
-
-
-def _row_uss_key(row_line: str) -> float:
-    line_str = row_line.strip()
-    if not line_str.startswith("|"):
-        return float("inf")
-    parts = [p.strip() for p in line_str.split("|")[1:-1]]
-    if len(parts) >= 4:
-        return parse_uss_val(parts[3])
-    return float("inf")
 
 
 def sort_tables(lines: list[str]) -> list[str]:
@@ -107,16 +113,34 @@ def sort_tables(lines: list[str]) -> list[str]:
                 header_lines = table_lines[: sep_idx + 1]
                 data_lines = table_lines[sep_idx + 1 :]
             else:
-                if table_lines[0].strip().startswith(
-                    ("| Framework", "| ---")
-                ) or "Framework" in table_lines[0]:
+                if (
+                    table_lines[0].strip().startswith(("| Framework", "| ---"))
+                    or "Framework" in table_lines[0]
+                ):
                     header_lines = table_lines[:1]
                     data_lines = table_lines[1:]
                 else:
                     header_lines = []
                     data_lines = table_lines
 
-            data_lines.sort(key=_row_uss_key)
+            uss_col_idx = 3
+            if header_lines:
+                headers = [h.strip() for h in header_lines[0].split("|")[1:-1]]
+                for h_idx, h in enumerate(headers):
+                    if "USS" in h:
+                        uss_col_idx = h_idx
+                        break
+
+            def row_key(row_line: str, col_idx: int = uss_col_idx) -> float:
+                r_str = row_line.strip()
+                if not r_str.startswith("|"):
+                    return float("inf")
+                parts = [p.strip() for p in r_str.split("|")[1:-1]]
+                if len(parts) > col_idx:
+                    return parse_uss_val(parts[col_idx])
+                return float("inf")
+
+            data_lines.sort(key=row_key)
             result.extend(header_lines)
             result.extend(data_lines)
         else:
@@ -125,4 +149,3 @@ def sort_tables(lines: list[str]) -> list[str]:
 
     lines[:] = result
     return lines
-

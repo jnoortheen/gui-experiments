@@ -172,4 +172,3 @@ def build(app_info: App) -> Built | None:
         return _build_flutter(app_dir, abs_app_dir)
 
     return None
-
