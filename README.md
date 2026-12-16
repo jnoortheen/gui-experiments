@@ -28,6 +28,7 @@ The results are grouped by framework architecture (**Native Controls** vs **GPU 
 | rust-ui-slint          | 1.17.1        | 2026-07-07 | 11 MB       | 92.19 MB     | 25.5 MB      | N/A         | Using `winit` software renderer                                   |
 | rust-ui-gpui           | 0.2.2         | 2025-10-22 | 5 MB        | 63.12 MB     | 25.8 MB      | N/A         | GPU-accelerated UI framework by Zed                               |
 | rust-ui-freya          | 0.4.1         | 2026-08-02 | 20 MB       | 90.80 MB     | 32.9 MB      | N/A         | React-like UI using Dioxus & Skia GPU renderer                    |
+| go-ui-mygo             | 1.0.0-beta.13 | 2026-12-13 | 16 MB       | 102.98 MB    | 33.4 MB      | 36.4 MB     | Cross-platform GUI in Go using MyGo (pure Go, GPU renderer)       |
 | rust-ui-iced           | 0.15.0-dev    | 2026-08-06 | 10 MB       | 91.83 MB     | 37.9 MB      | N/A         | Latest `iced` with wgpu renderer                                  |
 | rust-ui-vizia          | 0.4.0         | 2026-04-23 | 22 MB       | 97.17 MB     | 44.8 MB      | N/A         | Declarative UI framework with Skia backend                        |
 | flutter-calculator     | 3.47.2        | 2026-08-26 | 37 MB       | 125.08 MB    | 60.4 MB      | 140.9 MB    | Flutter desktop for macOS (Impeller / Skia GPU renderer)          |
