@@ -11,17 +11,30 @@ from .builders import build
 from .thints import App
 
 
-def _get_rss_str(pid: int, app_dir: str) -> str:
+def _get_webkit_pids() -> set[int]:
+    pids: set[int] = set()
+    for p in psutil.process_iter(["pid", "name"]):
+        try:
+            name = p.info["name"] or ""
+            if "WebKit" in name:
+                pids.add(p.info["pid"])
+        except (psutil.Error, OSError):
+            pass
+    return pids
+
+
+def _get_rss_str(pids: list[int], app_dir: str) -> str:
     try:
-        process = psutil.Process(pid)
-        rss_bytes = process.memory_info().rss
+        rss_bytes = 0
+        for pid in pids:
+            rss_bytes += psutil.Process(pid).memory_info().rss
         return f"{rss_bytes / (1024 * 1024):.2f} MB"
     except (psutil.Error, OSError) as e:
         print(f"psutil error for {app_dir}: {e}", file=sys.stderr)
         return "N/A"
 
 
-def _sample_footprint(pid: int, app_dir: str) -> tuple[str, str, float]:
+def _sample_footprint(pids: list[int], app_dir: str) -> tuple[str, str, float]:
     footprint_str = "N/A"
     peak_str = "N/A"
     footprint_val = float("inf")
@@ -29,8 +42,13 @@ def _sample_footprint(pid: int, app_dir: str) -> tuple[str, str, float]:
         with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as tf:
             json_path = tf.name
 
+        cmd = ["footprint"]
+        for pid in pids:
+            cmd.extend(["-p", str(pid)])
+        cmd.extend(["-j", json_path])
+
         subprocess.run(
-            ["footprint", "-p", str(pid), "-j", json_path],
+            cmd,
             check=True,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
@@ -45,9 +63,18 @@ def _sample_footprint(pid: int, app_dir: str) -> tuple[str, str, float]:
             if isinstance(data, dict):
                 processes = data.get("processes")
                 if processes:
-                    aux = processes[0].get("auxiliary", {})
-                    bytes_val = aux.get("phys_footprint")
-                    peak_bytes_val = aux.get("phys_footprint_peak")
+                    foot_vals = [
+                        p.get("auxiliary", {}).get("phys_footprint")
+                        for p in processes
+                    ]
+                    peak_vals = [
+                        p.get("auxiliary", {}).get("phys_footprint_peak")
+                        for p in processes
+                    ]
+                    if any(v is not None for v in foot_vals):
+                        bytes_val = sum(v for v in foot_vals if v is not None)
+                    if any(v is not None for v in peak_vals):
+                        peak_bytes_val = sum(v for v in peak_vals if v is not None)
                 if bytes_val is None:
                     bytes_val = data.get("total footprint")
 
@@ -90,6 +117,9 @@ def measure(app_info: App) -> App:
             "notes": app_info.get("notes", ""),
         }
 
+    include_webkit = "tauri" in app_dir
+    webkit_before = _get_webkit_pids() if include_webkit else set()
+
     print(f"Running {app_dir} and sustaining for 10s...", file=sys.stderr)
     proc = subprocess.Popen(
         built["run_cmd"],
@@ -111,9 +141,18 @@ def measure(app_info: App) -> App:
             "notes": app_info.get("notes", ""),
         }
 
-    pid = proc.pid
-    rss_str = _get_rss_str(pid, app_dir)
-    footprint_str, peak_str, _ = _sample_footprint(pid, app_dir)
+    pids = [proc.pid]
+    if include_webkit:
+        new_webkit = sorted(_get_webkit_pids() - webkit_before)
+        if new_webkit:
+            print(
+                f"Including WebKit helper PIDs for {app_dir}: {new_webkit}",
+                file=sys.stderr,
+            )
+            pids.extend(new_webkit)
+
+    rss_str = _get_rss_str(pids, app_dir)
+    footprint_str, peak_str, _ = _sample_footprint(pids, app_dir)
     _terminate_proc(proc)
 
     return {

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #202020;
+      color: #ffffff;
+      overflow: hidden;
+    }
+
+    .calculator {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      padding: 12px;
+      gap: 8px;
+    }
+
+    .display {
+      background: #2d2d2d;
+      border-radius: 8px;
+      padding: 16px;
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      font-size: 32px;
+      font-weight: bold;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 6px;
+    }
+
+    .row {
+      display: flex;
+      flex-direction: row;
+      flex: 1;
+      gap: 6px;
+    }
+
+    button {
+      flex: 1;
+      border: none;
+      border-radius: 6px;
+      font-size: 18px;
+      font-weight: 500;
+      cursor: pointer;
+      color: #ffffff;
+      background: #3b3b3b;
+      transition: filter 0.1s ease;
+    }
+
+    button:hover {
+      filter: brightness(1.12);
+    }
+
+    button:active {
+      filter: brightness(0.92);
+    }
+
+    button.op {
+      background: #f39c12;
+    }
+
+    button.fn {
+      background: #505050;
+    }
+  </style>
+</head>
+<body>
+  <main class="calculator">
+    <output id="display" class="display" aria-live="polite">0</output>
+    <div class="grid">
+      <div class="row">
+        <button type="button" class="fn" data-action="clear">C</button>
+        <button type="button" class="fn" data-action="toggle_sign">+/-</button>
+        <button type="button" class="fn" data-action="percent">%</button>
+        <button type="button" class="op" data-action="op" data-value="÷">÷</button>
+      </div>
+      <div class="row">
+        <button type="button" data-action="digit" data-value="7">7</button>
+        <button type="button" data-action="digit" data-value="8">8</button>
+        <button type="button" data-action="digit" data-value="9">9</button>
+        <button type="button" class="op" data-action="op" data-value="×">×</button>
+      </div>
+      <div class="row">
+        <button type="button" data-action="digit" data-value="4">4</button>
+        <button type="button" data-action="digit" data-value="5">5</button>
+        <button type="button" data-action="digit" data-value="6">6</button>
+        <button type="button" class="op" data-action="op" data-value="-">-</button>
+      </div>
+      <div class="row">
+        <button type="button" data-action="digit" data-value="1">1</button>
+        <button type="button" data-action="digit" data-value="2">2</button>
+        <button type="button" data-action="digit" data-value="3">3</button>
+        <button type="button" class="op" data-action="op" data-value="+">+</button>
+      </div>
+      <div class="row">
+        <button type="button" data-action="digit" data-value="0">0</button>
+        <button type="button" data-action="decimal">.</button>
+        <button type="button" class="op" data-action="equals">=</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const display = document.getElementById("display");
+    const invoke = window.__TAURI__.core.invoke;
+
+    async function dispatch(action, value = null) {
+      const result = await invoke("calc_action", { action, value });
+      display.textContent = result;
+    }
+
+    document.querySelector(".grid").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      dispatch(btn.dataset.action, btn.dataset.value ?? null);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key >= "0" && e.key <= "9") {
+        dispatch("digit", e.key);
+      } else if (e.key === ".") {
+        dispatch("decimal");
+      } else if (["+", "-", "*", "/"].includes(e.key)) {
+        dispatch("op", e.key);
+      } else if (e.key === "Enter" || e.key === "=") {
+        dispatch("equals");
+      } else if (e.key === "Escape" || e.key.toLowerCase() === "c") {
+        dispatch("clear");
+      } else if (e.key === "%") {
+        dispatch("percent");
+      }
+    });
+  </script>
+</body>
+</html>
